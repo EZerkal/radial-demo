@@ -19,6 +19,14 @@
     #loading strong { font-size: 28px; letter-spacing: .16em; }
     progress { width: 65%; accent-color: #ffac45; }
     #status { max-width: 85%; text-align: center; line-height: 1.5; }
+    #build-info { position: absolute; top: calc(50% + 78px); right: max(16px, env(safe-area-inset-right)); text-align: right; line-height: 1.45; }
+    #build-name { display: block; font-size: 16px; letter-spacing: .08em; color: #ffac45; }
+    #build-version { display: block; margin-top: 5px; font-size: 14px; color: #ced8dc; font-variant-numeric: tabular-nums; }
+    #retry:not([hidden]) + #build-info { display: none; }
+    @media (max-height: 330px) {
+      #loading { gap: 8px; }
+      #build-info { position: static; align-self: flex-end; margin-right: 16px; }
+    }
     #retry { padding: 12px 20px; border: 0; border-radius: 8px; font: inherit; }
   </style>
 </head>
@@ -30,6 +38,10 @@
       <progress id="progress" max="1" value="0" aria-label="Завантаження гри"></progress>
       <span id="status">Завантаження…</span>
       <button id="retry" hidden onclick="location.reload()">Спробувати знову</button>
+      <div id="build-info" hidden>
+        <b id="build-name"></b>
+        <span id="build-version"></span>
+      </div>
     </div>
   </main>
   <script>
@@ -57,14 +69,15 @@
     }
     const builds = {"Modern": ["Modern/Build/MobileWebGL.loader.js", "Modern/Build/MobileWebGL.data.unityweb", "Modern/Build/MobileWebGL.framework.js.unityweb", "Modern/Build/MobileWebGL.wasm.unityweb", "Modern/StreamingAssets"], "Legacy": ["Legacy/Build/MobileWebGLLegacy.loader.js", "Legacy/Build/MobileWebGLLegacy.data.unityweb", "Legacy/Build/MobileWebGLLegacy.framework.js.unityweb", "Legacy/Build/MobileWebGLLegacy.wasm.unityweb", "Legacy/StreamingAssets"]};
     const variant = supportsModern() ? 'Modern' : 'Legacy';
-    const urls = builds[variant];
+    const buildNumber = 1;
+    const urls = builds[variant].map(path =>
+      path.endsWith('/StreamingAssets') ? path : path + '?build=' + buildNumber);
+    document.getElementById('build-name').textContent = variant.toUpperCase();
+    document.getElementById('build-version').textContent = 'v' + "0.1.0" + ' · Білд №' + buildNumber;
+    document.getElementById('build-info').hidden = false;
     if (!window.WebAssembly || !window.WebGL2RenderingContext) {
       fail('Для запуску Radial потрібні WebGL 2 та WebAssembly.');
     } else {
-      const label = document.createElement('span');
-      label.textContent = ' · ' + variant.toUpperCase();
-      label.style.cssText = 'font-size: 16px; letter-spacing: .08em; color: #ffac45';
-      loading.querySelector('strong').appendChild(label);
     const script = document.createElement('script');
     script.src = urls[0];
     script.onerror = () => fail('Не вдалося завантажити гру. Перевірте з’єднання.');
