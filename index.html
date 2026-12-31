@@ -61,6 +61,10 @@
     if (!window.WebAssembly || !window.WebGL2RenderingContext) {
       fail('Для запуску Radial потрібні WebGL 2 та WebAssembly.');
     } else {
+      const label = document.createElement('span');
+      label.textContent = ' · ' + variant.toUpperCase();
+      label.style.cssText = 'font-size: 16px; letter-spacing: .08em; color: #ffac45';
+      loading.querySelector('strong').appendChild(label);
     const script = document.createElement('script');
     script.src = urls[0];
     script.onerror = () => fail('Не вдалося завантажити гру. Перевірте з’єднання.');
