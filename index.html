@@ -69,7 +69,7 @@
     }
     const builds = {"Modern": ["Modern/Build/MobileWebGL.loader.js", "Modern/Build/MobileWebGL.data.unityweb", "Modern/Build/MobileWebGL.framework.js.unityweb", "Modern/Build/MobileWebGL.wasm.unityweb", "Modern/StreamingAssets"], "Legacy": ["Legacy/Build/MobileWebGLLegacy.loader.js", "Legacy/Build/MobileWebGLLegacy.data.unityweb", "Legacy/Build/MobileWebGLLegacy.framework.js.unityweb", "Legacy/Build/MobileWebGLLegacy.wasm.unityweb", "Legacy/StreamingAssets"]};
     const variant = supportsModern() ? 'Modern' : 'Legacy';
-    const buildNumber = 1;
+    const buildNumber = 2;
     const urls = builds[variant].map(path =>
       path.endsWith('/StreamingAssets') ? path : path + '?build=' + buildNumber);
     document.getElementById('build-name').textContent = variant.toUpperCase();
@@ -89,7 +89,7 @@
       companyName: "DefaultCompany",
       productName: 'Radial',
       productVersion: "0.1.0",
-      devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.5),
+      devicePixelRatio: variant === 'Legacy' ? 1 : Math.min(window.devicePixelRatio || 1, 1.5),
       showBanner: (message, type) => { if (type === 'error') fail(message); }
     }, value => {
       progress.value = value;
